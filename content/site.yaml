@@ -55,9 +55,10 @@ page_types:
     fields:
       - columns
   contact:
-    description: Contact links.
+    description: Contact links and next week's availability.
     fields:
       - contacts
+      - availability
   profile:
     description: Professional profile page.
     fields:
@@ -247,3 +248,28 @@ pages:
           href: mailto:kousha.ghodsizad@gmail.com
         - label: Phone
           href: tel:+31647154999
+      availability:
+        heading: Availability
+        week_label: 23 - 29 Nov 2026
+        timezone_label: Europe/Amsterdam
+        working_hours: 08:00-18:00
+        days:
+          - label: Mon 23
+            busy:
+              - 14:00-14:30
+          - label: Tue 24
+            busy:
+              - 10:00-10:30
+              - 12:00-13:00
+          - label: Wed 25
+            busy:
+              - 11:30-12:00
+              - 15:00-16:00
+          - label: Thu 26
+            busy: []
+          - label: Fri 27
+            busy: []
+          - label: Sat 28
+            closed: true
+          - label: Sun 29
+            closed: true

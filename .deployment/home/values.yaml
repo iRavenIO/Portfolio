@@ -22,6 +22,11 @@ home:
       ephemeral-storage: 50Mi
   env:
     NODE_ENV: production
+    # Public free/busy feed for the contact page. The calendar is shared as
+    # "see only free/busy (hide details)", so this carries no event details.
+    PORTFOLIO_AVAILABILITY_FEED_URL: "https://calendar.google.com/calendar/ical/kousha%40iraven.io/public/basic.ics"
+    PORTFOLIO_AVAILABILITY_TIMEZONE: "Europe/Amsterdam"
+    PORTFOLIO_AVAILABILITY_HOURS: "08:00-18:00"
   secretEnv:
     - name: PORTFOLIO_ADMIN_EMAIL
       secretKeyRef:

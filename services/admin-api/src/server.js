@@ -17,6 +17,7 @@ const path = require("path");
 const crypto = require("crypto");
 const { execFileSync } = require("child_process");
 const { validateSiteYaml } = require("./contentValidation");
+const { createAvailabilityReader } = require("./availability");
 const {
   createPool,
   hasMysqlConfig,
@@ -45,6 +46,15 @@ const mysqlPoolPromise = MYSQL_ENABLED ? createPool().catch((error) => {
 }) : Promise.resolve(null);
 
 const limiter = new Map();
+
+const AVAILABILITY_CACHE_SECONDS = Number(process.env.PORTFOLIO_AVAILABILITY_CACHE_SECONDS || 300);
+const availabilityReader = createAvailabilityReader({
+  feedUrl: process.env.PORTFOLIO_AVAILABILITY_FEED_URL,
+  timeZone: process.env.PORTFOLIO_AVAILABILITY_TIMEZONE,
+  workingHours: process.env.PORTFOLIO_AVAILABILITY_HOURS,
+  days: process.env.PORTFOLIO_AVAILABILITY_DAYS,
+  ttlMs: process.env.PORTFOLIO_AVAILABILITY_TTL_MS
+});
 
 ensureDir(DATA_DIR);
 ensureDir(BACKUP_DIR);
@@ -75,6 +85,23 @@ const server = http.createServer(async (req, res) => {
         authConfigured: Boolean((ADMIN_EMAIL && ADMIN_PASSWORD) || ADMIN_TOKEN),
         storage: MYSQL_ENABLED ? "mysql" : "file",
       });
+    }
+
+    // Public: the contact page reads this. Free/busy clock times only, no
+    // event details, so it sits in front of the admin auth gate below.
+    if (apiPath === "/v1/availability" && req.method === "GET") {
+      setCors(res);
+
+      const availabilityRate = checkRate(req);
+      if (!availabilityRate.ok) return json(res, 429, { error: availabilityRate.error });
+
+      try {
+        const { payload, stale } = await availabilityReader.read();
+        res.setHeader("Cache-Control", `public, max-age=${AVAILABILITY_CACHE_SECONDS}`);
+        return json(res, 200, { ...payload, stale: Boolean(stale) });
+      } catch (error) {
+        return json(res, 503, { error: "Availability feed unavailable." });
+      }
     }
 
     if (!apiPath.startsWith("/v1/")) {

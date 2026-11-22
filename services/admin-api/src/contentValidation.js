@@ -170,7 +170,57 @@ function validatePageContent(type, content, label, errors, warnings) {
     if (Array.isArray(content.contacts)) {
       content.contacts.forEach((contact, index) => validateLinkItem(contact, `${label}.content.contacts[${index}]`, ["label", "href"], errors));
     }
+    validateAvailability(content.availability, `${label}.content.availability`, errors, warnings);
   }
+}
+
+const CLOCK_RANGE_PATTERN = /^([01]?\d|2[0-4]):[0-5]\d-([01]?\d|2[0-4]):[0-5]\d$/;
+
+function validateAvailability(availability, label, errors, warnings) {
+  if (availability === undefined) return;
+
+  requireObject(availability, label, errors);
+  if (!availability || typeof availability !== "object" || Array.isArray(availability)) return;
+
+  for (const field of ["heading", "week_label", "timezone_label"]) {
+    if (availability[field] !== undefined && typeof availability[field] !== "string") {
+      errors.push(`${label}.${field} must be a string when provided.`);
+    }
+  }
+
+  if (availability.working_hours !== undefined && !CLOCK_RANGE_PATTERN.test(String(availability.working_hours))) {
+    errors.push(`${label}.working_hours must look like '09:00-18:00'.`);
+  }
+
+  requireArray(availability.days, `${label}.days`, errors);
+  if (!Array.isArray(availability.days)) return;
+
+  if (availability.days.length > 14) {
+    warnings.push(`${label}.days lists more than two weeks; the contact page is sized for one.`);
+  }
+
+  availability.days.forEach((day, index) => {
+    const dayLabel = `${label}.days[${index}]`;
+    requireObject(day, dayLabel, errors);
+    if (!day || typeof day !== "object" || Array.isArray(day)) return;
+
+    requireString(day.label, `${dayLabel}.label`, errors);
+
+    if (day.closed !== undefined && typeof day.closed !== "boolean") {
+      errors.push(`${dayLabel}.closed must be a boolean when provided.`);
+    }
+
+    if (day.busy === undefined) return;
+
+    requireArray(day.busy, `${dayLabel}.busy`, errors);
+    if (!Array.isArray(day.busy)) return;
+
+    day.busy.forEach((range, rangeIndex) => {
+      if (typeof range !== "string" || !CLOCK_RANGE_PATTERN.test(range)) {
+        errors.push(`${dayLabel}.busy[${rangeIndex}] must look like '14:00-14:30'.`);
+      }
+    });
+  });
 }
 
 function validateInfoItem(item, label, errors) {
