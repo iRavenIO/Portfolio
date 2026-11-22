@@ -1,4 +1,4 @@
 # This file is automatically updated by CI/CD pipeline
 # Do not edit manually
 image:
-  tag: "v2026.11.22-availability"
+  tag: "v2026.11.22-api-fix"
