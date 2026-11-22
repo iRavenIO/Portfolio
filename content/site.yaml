@@ -85,7 +85,7 @@ pages:
         - heading: "\u25A0 Experience"
           items:
             - title: Adyen
-              info: Jul 2023 to Present / Infrastructure Engineer, CI/CD & Platform
+              info: Jul 2023 to Present / Senior Infrastructure Engineer, CI/CD & Platform
               href: https://adyen.com/
               details:
                 - "Designed and built adyencli in Go, Adyen's CLI and plugin management platform. Teams write plugins with SDKs provided by AdyenCLI for four programming languages over gRPC, submit them for building and distribution, and manage their lifecycle, access controls and secure execution on Linux and macOS."
