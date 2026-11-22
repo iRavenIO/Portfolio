@@ -247,7 +247,7 @@ async function fetchFeed(feedUrl, timeoutMs) {
 
 function createAvailabilityReader(config = {}) {
   const feedUrl = config.feedUrl || DEFAULT_FEED_URL;
-  const ttlMs = Number(config.ttlMs) > 0 ? Number(config.ttlMs) : 600_000;
+  const ttlMs = Number(config.ttlMs) > 0 ? Number(config.ttlMs) : 300_000;
   const timeoutMs = Number(config.timeoutMs) > 0 ? Number(config.timeoutMs) : 8_000;
   const options = {
     timeZone: config.timeZone,
