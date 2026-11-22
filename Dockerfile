@@ -36,6 +36,7 @@ COPY --from=builder /app/out /usr/share/nginx/html
 COPY --from=builder /app/node_modules /app/node_modules
 COPY --from=builder /app/package.json /app/package.json
 COPY --from=builder /app/services/admin-api /app/services/admin-api
+COPY --from=builder /app/lib /app/lib
 COPY --from=builder /app/content /app/content
 COPY scripts/start-portfolio-runtime.sh /app/scripts/start-portfolio-runtime.sh
 
