@@ -9,7 +9,7 @@ const DEFAULT_FEED_URL =
   "https://calendar.google.com/calendar/ical/kousha%40iraven.io/public/basic.ics";
 const DEFAULT_TIME_ZONE = "Europe/Amsterdam";
 const DEFAULT_WORKING_HOURS = "08:00-18:00";
-const DEFAULT_DAYS = 7;
+const DEFAULT_DAYS = 14;
 
 const DAY_NAMES = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
 const MONTH_NAMES = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];

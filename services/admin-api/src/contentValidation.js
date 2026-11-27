@@ -196,7 +196,7 @@ function validateAvailability(availability, label, errors, warnings) {
   if (!Array.isArray(availability.days)) return;
 
   if (availability.days.length > 14) {
-    warnings.push(`${label}.days lists more than two weeks; the contact page is sized for one.`);
+    warnings.push(`${label}.days lists more than two weeks; the contact page is sized for two.`);
   }
 
   availability.days.forEach((day, index) => {

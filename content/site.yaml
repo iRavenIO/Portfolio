@@ -55,7 +55,7 @@ page_types:
     fields:
       - columns
   contact:
-    description: Contact links and next week's availability.
+    description: Contact links and availability for the next two weeks.
     fields:
       - contacts
       - availability
