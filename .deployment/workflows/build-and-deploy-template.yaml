@@ -9,7 +9,7 @@ spec:
   arguments:
     parameters:
       - name: repository
-        value: "git@github.com:iRavenIO/Portfolio.git"
+        value: "git@gitlab.com:koushamad/Portfolio.git"
       - name: branch
         value: "main"
       - name: commit
@@ -61,14 +61,16 @@ spec:
                                 - |
                                   set -e
                                   apk add --no-cache git >/dev/null
-                                  TOKEN=$(cat /etc/github-token/token)
-                                  REPOSITORY_HTTPS=$(echo "{{workflow.parameters.repository}}" | sed 's|git@github.com:|https://x-access-token:'"${TOKEN}"'@github.com/|')
+                                  export HOME=/tmp
+                                  export GITLAB_TOKEN=$(cat /etc/gitlab-token/token)
+                                  git config --global credential.helper '!f() { echo username=oauth2; echo "password=${GITLAB_TOKEN}"; }; f'
+                                  REPOSITORY_HTTPS=$(echo "{{workflow.parameters.repository}}" | sed 's|git@gitlab.com:|https://gitlab.com/|')
                                   rm -rf /workspace/source
                                   git clone --depth 1 -b "{{workflow.parameters.branch}}" "$REPOSITORY_HTTPS" /workspace/source
                                   echo CLONE_OK
                               volumeMounts:
-                                - name: github-token
-                                  mountPath: /etc/github-token
+                                - name: gitlab-token
+                                  mountPath: /etc/gitlab-token
                                   readOnly: true
                                 - name: workspace
                                   mountPath: /workspace
@@ -80,9 +82,9 @@ spec:
                                   memory: "1Gi"
                                   cpu: "500m"
                           volumes:
-                            - name: github-token
+                            - name: gitlab-token
                               secret:
-                                secretName: github-token
+                                secretName: gitlab-token
                             - name: workspace
                               persistentVolumeClaim:
                                 claimName: {{workflow.name}}-pi-arm64-workspace

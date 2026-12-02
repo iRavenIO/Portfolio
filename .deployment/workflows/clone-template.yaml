@@ -23,7 +23,9 @@ spec:
           - |
             set -e
             SSH_REPO="{{inputs.parameters.repository}}"
-            REPO=$(echo "$SSH_REPO" | sed 's|git@github.com:|https://x-access-token:'"${GITHUB_TOKEN}"'@github.com/|')
+            export HOME=/tmp
+            git config --global credential.helper '!f() { echo username=oauth2; echo "password=${GITLAB_TOKEN}"; }; f'
+            REPO=$(echo "$SSH_REPO" | sed 's|git@gitlab.com:|https://gitlab.com/|')
             cd /workspace
             git clone "$REPO" source
             cd source
@@ -40,10 +42,10 @@ spec:
             fi
             echo "Repository cloned successfully"
         env:
-          - name: GITHUB_TOKEN
+          - name: GITLAB_TOKEN
             valueFrom:
               secretKeyRef:
-                name: github-token
+                name: gitlab-token
                 key: token
         volumeMounts:
           - name: workspace

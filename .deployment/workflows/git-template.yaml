@@ -22,8 +22,9 @@ spec:
         args:
           - |
             SSH_REPO="{{inputs.parameters.repository}}"
-            REPO_URL=$(echo "$SSH_REPO" | sed 's|git@github.com:|https://x-access-token:'"${GITHUB_TOKEN}"'@github.com/|')
-            git config --global url."https://x-access-token:${GITHUB_TOKEN}@github.com/".insteadOf "git@github.com:"
+            export HOME=/tmp
+            git config --global credential.helper '!f() { echo username=oauth2; echo "password=${GITLAB_TOKEN}"; }; f'
+            REPO_URL=$(echo "$SSH_REPO" | sed 's|git@gitlab.com:|https://gitlab.com/|')
 
             rm -rf /tmp/repo
             git clone "$REPO_URL" /tmp/repo || { echo "Failed to clone repository"; exit 1; }
@@ -43,8 +44,8 @@ spec:
             git push origin {{inputs.parameters.branch}} || { echo "Failed to push"; exit 1; }
             echo "Successfully updated and pushed version $DOCKER_TAG"
         env:
-          - name: GITHUB_TOKEN
+          - name: GITLAB_TOKEN
             valueFrom:
               secretKeyRef:
-                name: github-token
+                name: gitlab-token
                 key: token

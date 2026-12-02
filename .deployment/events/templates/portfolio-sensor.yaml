@@ -8,14 +8,24 @@ spec:
     serviceAccountName: argo-events-sa
   dependencies:
     - name: {{ .Values.name }}-webhook
-      eventSourceName: {{ .Values.name }}-github-webhook
+      eventSourceName: {{ .Values.name }}-gitlab-webhook
       eventName: {{ .Values.name }}-webhook
       filters:
         data:
+          - path: body.object_kind
+            type: string
+            value:
+              - "tag_push"
           - path: body.ref
             type: string
             value:
               - "refs/tags/v.*"
+          # Reject tag deletion events (after is all zeros)
+          - path: body.after
+            type: string
+            comparator: "!="
+            value:
+              - "0000000000000000000000000000000000000000"
   triggers:
     - template:
         name: log-trigger
@@ -41,7 +51,7 @@ spec:
                 arguments:
                   parameters:
                     - name: repository
-                      value: "git@github.com:{{ .Values.repository }}.git"
+                      value: "git@gitlab.com:{{ .Values.repository }}.git"
                     - name: branch
                       value: {{ .Values.branch }}
                     - name: commit

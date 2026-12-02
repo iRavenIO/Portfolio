@@ -1,7 +1,7 @@
 apiVersion: argoproj.io/v1alpha1
 kind: EventSource
 metadata:
-  name: {{ .Values.name }}-github-webhook
+  name: {{ .Values.name }}-gitlab-webhook
   namespace: {{ .Values.namespace }}
 spec:
   service:
@@ -13,3 +13,6 @@ spec:
       port: "12000"
       endpoint: "/{{ .Values.webhook }}"
       method: POST
+      authSecret:
+        name: {{ .Values.name }}-webhook-auth
+        key: token

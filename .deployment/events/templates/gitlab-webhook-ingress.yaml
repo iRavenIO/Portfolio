@@ -25,7 +25,7 @@ spec:
             pathType: Prefix
             backend:
               service:
-                name: {{ .Values.name }}-github-webhook-eventsource-svc
+                name: {{ .Values.name }}-gitlab-webhook-eventsource-svc
                 port:
                   number: 12000
     - host: events.kousha.dev
@@ -35,6 +35,6 @@ spec:
             pathType: Prefix
             backend:
               service:
-                name: {{ .Values.name }}-github-webhook-eventsource-svc
+                name: {{ .Values.name }}-gitlab-webhook-eventsource-svc
                 port:
                   number: 12000
